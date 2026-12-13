@@ -1,90 +1,93 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GeoRisk-Navigator - Web-GIS Hazard Map</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <title>GeoRisk-Navigator · PostGIS &amp; Web-GIS Georisiko-Kartierung</title>
+    <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
     <style>
-        body, html { height: 100%; margin: 0; padding: 0; }
-        #map { width: 100%; height: calc(100vh - 56px); }
+        body, html { height: 100%; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .legal-bar {
+            background: #fefce8;
+            border-bottom: 1px solid #fde047;
+            color: #713f12;
+            font-size: 0.74rem;
+            padding: 5px 16px;
+        }
+        #map { width: 100%; height: calc(100vh - 86px); }
     </style>
 </head>
 <body>
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-dark bg-dark px-3">
-        <a class="navbar-brand" href="#"><i class="fa-solid fa-earth-americas text-warning"></i> GeoRisk-Navigator</a>
+    <nav class="navbar navbar-dark bg-dark px-3" style="height: 56px;">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+            <i class="fa-solid fa-earth-europe text-warning"></i>
+            <span class="fw-bold">GeoRisk-Navigator</span>
+            <span class="badge bg-secondary small d-none d-md-inline">PostgreSQL / PostGIS · PHP-PDO</span>
+        </a>
         <button class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
-            <i class="fa-solid fa-plus"></i> Add Risk Point
+            <i class="fa-solid fa-plus"></i> Gefährdungspunkt erfassen
         </button>
     </nav>
 
-    <!-- Main Container -->
-    <div class="container-fluid h-100 p-0">
-        <div class="row g-0 h-100">
-            <!-- Map Area -->
-            <div class="col-12 h-100 position-relative">
-                <div id="map"></div>
-            </div>
-        </div>
+    <div class="legal-bar">
+        <strong>Fachlicher &amp; DSGVO-Hinweis:</strong> Methodische Web-GIS-Portfoliostudie (ersetzt kein Baugrund- oder Sachverständigengutachten). Lokale Asset-Auslieferung ohne externe CDNs, Cookies oder Tracking; Kartenkacheln über OpenStreetMap (ODbL).
     </div>
 
-    <!-- Add Data Modal -->
+    <div id="map"></div>
+
     <div class="modal fade" id="addModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form id="riskForm">
                     <div class="modal-header">
-                        <h5 class="modal-title"><i class="fa-solid fa-map-pin"></i> Add Hazard Point to Map</h5>
+                        <h5 class="modal-title"><i class="fa-solid fa-map-pin text-danger"></i> Geologischen Gefährdungspunkt erfassen</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label">Title / Location Name</label>
-                            <input type="text" class="form-control" name="title" required>
+                            <label class="form-label">Standortbezeichnung / Titel</label>
+                            <input type="text" class="form-control" name="title" maxlength="150" placeholder="z. B. Erft-Sprungsystem Bergheim" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Hazard Type (Category)</label>
+                            <label class="form-label">Gefahrenkategorie</label>
                             <select class="form-select" name="category">
-                                <option value="earthquake">Earthquake Fault / Hazard Zone</option>
-                                <option value="landslide">Landslide / Slope Failure</option>
+                                <option value="earthquake">Seismotektonik / Störungszone</option>
+                                <option value="landslide">Hangstabilität / Rutschung</option>
+                                <option value="subsidence">Setzung / Bergbaufolge</option>
+                                <option value="flood">Hochwasser / Starkregen</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Risk Level</label>
+                            <label class="form-label">Risikoeinstufung</label>
                             <select class="form-select" name="risk_level">
-                                <option value="Low">Low Risk</option>
-                                <option value="Medium">Medium Risk</option>
-                                <option value="High">High Risk</option>
+                                <option value="Low">Gering (Low)</option>
+                                <option value="Medium">Mittel (Medium)</option>
+                                <option value="High">Hoch (High)</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Description</label>
-                            <textarea class="form-control" name="description" rows="3"></textarea>
+                            <label class="form-label">Fachliche Beschreibung</label>
+                            <textarea class="form-control" name="description" rows="3" placeholder="Geologische Kurzbeschreibung..."></textarea>
                         </div>
                         <input type="hidden" id="lat" name="lat">
                         <input type="hidden" id="lng" name="lng">
                         <div class="alert alert-info py-2 small mb-0">
-                            <i class="fa-solid fa-info-circle"></i> Click anywhere on the map to select coordinates automatically.
+                            <i class="fa-solid fa-circle-info"></i> Klicken Sie vorab auf die Karte, um die Koordinaten (WGS84) automatisch zu übernehmen.
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-success"><i class="fa-solid fa-save"></i> Save</button>
+                        <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> In PostGIS speichern</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- JS Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="vendor/leaflet/leaflet.js"></script>
     <script>
         function escapeHtml(value) {
             const div = document.createElement('div');
@@ -92,15 +95,21 @@
             return div.innerHTML;
         }
 
-        // Centered on Lower Rhine Embayment / Cologne (NRW)
-        var map = L.map('map').setView([50.9375, 6.9603], 8);
+        const categoryLabels = {
+            earthquake: 'Seismotektonik / Störungszone',
+            landslide: 'Hangstabilität / Rutschung',
+            subsidence: 'Setzung / Bergbaufolge',
+            flood: 'Hochwasser / Starkregen'
+        };
+
+        const map = L.map('map').setView([50.9375, 6.9603], 8);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
-            attribution: '&copy; OpenStreetMap contributors'
+            attribution: '&copy; OpenStreetMap-Mitwirkende (ODbL)'
         }).addTo(map);
 
-        var tempMarker = null;
+        let tempMarker = null;
 
         map.on('click', function(e) {
             document.getElementById('lat').value = e.latlng.lat.toFixed(6);
@@ -110,45 +119,46 @@
                 map.removeLayer(tempMarker);
             }
             tempMarker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map)
-                .bindPopup("Selected Location (" + e.latlng.lat.toFixed(4) + ", " + e.latlng.lng.toFixed(4) + ")").openPopup();
+                .bindPopup("Gewählter Standort (" + e.latlng.lat.toFixed(4) + "° N, " + e.latlng.lng.toFixed(4) + "° E)").openPopup();
         });
 
         function loadData() {
             fetch('api_getData.php')
                 .then(response => {
-                    if (!response.ok) throw new Error('Backend unavailable');
+                    if (!response.ok) throw new Error('Backend nicht aktiv');
                     return response.json();
                 })
                 .then(data => {
                     if (!data || data.type !== 'FeatureCollection') return;
                     L.geoJSON(data, {
                         pointToLayer: function (feature, latlng) {
-                            let color = '#28a745';
-                            if (feature.properties.risk_level === 'Medium') color = '#ffc107';
+                            let color = '#16a34a';
+                            if (feature.properties.risk_level === 'Medium') color = '#f59e0b';
                             if (feature.properties.risk_level === 'High') color = '#dc3545';
 
                             return L.circleMarker(latlng, {
                                 radius: 8,
                                 fillColor: color,
-                                color: "#000",
-                                weight: 1,
+                                color: "#0f172a",
+                                weight: 1.5,
                                 opacity: 1,
-                                fillOpacity: 0.85
+                                fillOpacity: 0.88
                             });
                         },
                         onEachFeature: function (feature, layer) {
                             if (feature.properties) {
                                 const title = escapeHtml(feature.properties.title);
-                                const category = escapeHtml(feature.properties.category).toUpperCase();
+                                const rawCat = feature.properties.category || '';
+                                const category = escapeHtml(categoryLabels[rawCat] || rawCat);
                                 const riskLevel = escapeHtml(feature.properties.risk_level);
                                 const description = escapeHtml(feature.properties.description || '—');
                                 layer.bindPopup(`
                                     <div>
-                                        <h6><i class="fa-solid fa-triangle-exclamation"></i> ${title}</h6>
+                                        <h6><i class="fa-solid fa-triangle-exclamation text-warning"></i> ${title}</h6>
                                         <hr class="my-1">
-                                        <p class="mb-1"><strong>Category:</strong> ${category}</p>
-                                        <p class="mb-1"><strong>Risk Level:</strong> <span class="badge bg-secondary">${riskLevel}</span></p>
-                                        <p class="mb-0"><strong>Description:</strong> ${description}</p>
+                                        <p class="mb-1"><strong>Kategorie:</strong> ${category}</p>
+                                        <p class="mb-1"><strong>Risikostufe:</strong> <span class="badge bg-secondary">${riskLevel}</span></p>
+                                        <p class="mb-0 small"><strong>Beschreibung:</strong> ${description}</p>
                                     </div>
                                 `);
                             }
@@ -156,7 +166,7 @@
                     }).addTo(map);
                 })
                 .catch(() => {
-                    console.info('PostGIS PHP backend not active; run via PHP + PostgreSQL/PostGIS or open GeoRisk-Navigator-JS/ for client-side mode.');
+                    console.info('PostGIS/PHP-Backend lokal nicht aktiv; für die serverlose Live-Demo GeoRisk-Navigator-JS/ öffnen.');
                 });
         }
 
@@ -170,7 +180,7 @@
                 document.getElementById('lng').value = 6.9603;
             }
 
-            let formData = new FormData(this);
+            const formData = new FormData(this);
 
             fetch('api_addPoint.php', {
                 method: 'POST',
@@ -179,7 +189,7 @@
             .then(res => res.json())
             .then(data => {
                 alert(data.message);
-                if(data.success) {
+                if (data.success) {
                     location.reload();
                 }
             });

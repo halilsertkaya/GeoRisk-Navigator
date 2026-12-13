@@ -1,204 +1,218 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GeoRisk-Navigator - European Hazard Map</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <title>GeoRisk-Navigator · Browser-Demo (NRW &amp; Mitteleuropa)</title>
+    <link href="../vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css">
     <style>
-        body, html { height: 100%; margin: 0; padding: 0; }
-        #map { width: 100%; height: calc(100vh - 56px); }
+        body, html { height: 100%; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .legal-bar {
+            background: #fefce8;
+            border-bottom: 1px solid #fde047;
+            color: #713f12;
+            font-size: 0.74rem;
+            padding: 5px 16px;
+        }
+        #map { width: 100%; height: calc(100vh - 86px); }
     </style>
 </head>
 <body>
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-dark bg-dark px-3">
-        <a class="navbar-brand" href="#"><i class="fa-solid fa-earth-americas text-warning"></i> GeoRisk-Navigator (Europe Edition)</a>
+    <nav class="navbar navbar-dark bg-dark px-3" style="height: 56px;">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+            <i class="fa-solid fa-earth-europe text-warning"></i>
+            <span class="fw-bold">GeoRisk-Navigator</span>
+            <span class="badge bg-secondary small d-none d-md-inline">Browser-Demo · LocalStorage</span>
+        </a>
         <div>
-            <button class="btn btn-outline-danger btn-sm me-2" onclick="clearData()"><i class="fa-solid fa-trash"></i> Reset Data</button>
-            <button class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
-                <i class="fa-solid fa-plus"></i> Add Risk Point
+            <button class="btn btn-outline-light btn-sm me-2" onclick="clearData()">
+                <i class="fa-solid fa-rotate-left"></i> Referenzdaten zurücksetzen
+            </button>
+            <button class="btn btn-warning btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#addModal">
+                <i class="fa-solid fa-plus"></i> Gefährdungspunkt erfassen
             </button>
         </div>
     </nav>
 
-    <!-- Map Area -->
+    <div class="legal-bar">
+        <strong>Fachlicher &amp; DSGVO-Hinweis:</strong> Nicht-kommerzielle Web-GIS-Portfoliostudie (ersetzt keine amtliche Auskunft und kein Baugrundgutachten). Alle Bibliotheken werden lokal ohne externe CDNs geladen (keine Cookies, kein Tracking; Speicherung ausschließlich lokal im Browser-<code>LocalStorage</code>). Kartenkacheln: © OpenStreetMap-Mitwirkende (ODbL).
+    </div>
+
     <div id="map"></div>
 
-    <!-- Add Data Modal -->
     <div class="modal fade" id="addModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form id="riskForm">
                     <div class="modal-header">
-                        <h5 class="modal-title"><i class="fa-solid fa-map-pin"></i> Add Hazard Point to Map</h5>
+                        <h5 class="modal-title"><i class="fa-solid fa-map-pin text-danger"></i> Geologischen Gefährdungspunkt erfassen</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label">Title / Location Name</label>
-                            <input type="text" class="form-control" name="title" required>
+                            <label class="form-label">Standortbezeichnung / Titel</label>
+                            <input type="text" class="form-control" name="title" maxlength="150" placeholder="z. B. Rurrand-Verwerfung Jülich" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Hazard Type (Category)</label>
+                            <label class="form-label">Gefahrenkategorie</label>
                             <select class="form-select" name="category">
-                                <option value="earthquake">Earthquake Fault / Seismic Zone</option>
-                                <option value="landslide">Landslide / Flood / Slope Risk</option>
+                                <option value="Seismotektonik / Störungszone">Seismotektonik / Störungszone</option>
+                                <option value="Hangstabilität / Rutschung">Hangstabilität / Rutschung</option>
+                                <option value="Setzung / Bergbaufolge">Setzung / Bergbaufolge</option>
+                                <option value="Hochwasser / Starkregen">Hochwasser / Starkregen</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Risk Level</label>
+                            <label class="form-label">Risikoeinstufung</label>
                             <select class="form-select" name="risk_level">
-                                <option value="Low">Low Risk</option>
-                                <option value="Medium">Medium Risk</option>
-                                <option value="High">High Risk</option>
+                                <option value="Low">Gering (Low)</option>
+                                <option value="Medium">Mittel (Medium)</option>
+                                <option value="High">Hoch (High)</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Description</label>
+                            <label class="form-label">Fachliche Kurzbeschreibung</label>
                             <textarea class="form-control" name="description" rows="3"></textarea>
                         </div>
                         <input type="hidden" id="lat" name="lat">
                         <input type="hidden" id="lng" name="lng">
                         <div class="alert alert-info py-2 small mb-0">
-                            <i class="fa-solid fa-info-circle"></i> Click anywhere on the map to select coordinates automatically.
+                            <i class="fa-solid fa-circle-info"></i> Klicken Sie auf einen Standort in der Karte, um die Koordinaten automatisch zu übernehmen.
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-success"><i class="fa-solid fa-save"></i> Save</button>
+                        <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> Lokal speichern</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- JS Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="../vendor/leaflet/leaflet.js"></script>
     <script>
-        // Initialize Map centered on Central Europe (Germany/Netherlands focus)
-        var map = L.map('map').setView([51.1657, 10.4515], 6);
-
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap contributors'
-        }).addTo(map);
-
-        var tempMarker = null;
-        var markersLayer = L.layerGroup().addTo(map);
-
-        // Realistic European Risk Data (Germany, Netherlands focus)
-        const defaultData = [
-            { 
-                title: "Cologne (Köln) - Lower Rhine Graben", 
-                category: "earthquake", 
-                risk_level: "Medium", 
-                description: "Located in the seismically active Roer Valley Graben zone. Historical records show moderate-to-high tectonic activity.", 
-                lat: 50.9375, 
-                lng: 6.9603 
-            },
-            { 
-                title: "Berlin - North German Basin", 
-                category: "earthquake", 
-                risk_level: "Low", 
-                description: "Stable cratonic/basin platform area with minimal tectonic movement and very low seismic hazard index.", 
-                lat: 52.5200, 
-                lng: 13.4050 
-            },
-            { 
-                title: "Rotterdam - Rhine-Meuse Delta", 
-                category: "landslide", 
-                risk_level: "High", 
-                description: "Critical coastal/delta vulnerability zone prone to extreme storm surges, river flooding, and soil subsidence.", 
-                lat: 51.9244, 
-                lng: 4.4777 
-            },
-            { 
-                title: "Aachen - Venn Fault System", 
-                category: "earthquake", 
-                risk_level: "High", 
-                description: "Close proximity to active fault lines linked to the Lower Rhine Embayment, experiencing periodic micro-seismicity.", 
-                lat: 50.7753, 
-                lng: 6.0839 
-            },
-            { 
-                title: "Amsterdam - Lowland Polder Risk", 
-                category: "landslide", 
-                risk_level: "Medium", 
-                description: "Sub-sea-level urban land structure facing long-term climate change, heavy precipitation, and groundwater pressure challenges.", 
-                lat: 52.3676, 
-                lng: 4.9041 
-            },
-            { 
-                title: "Stuttgart - Swabian Jura Seismic Zone", 
-                category: "earthquake", 
-                risk_level: "High", 
-                description: "One of the highest natural earthquake hazard zones in Germany due to complex fault kinematics in the Swabian Jura.", 
-                lat: 48.7758, 
-                lng: 9.1829 
-            },
-            { 
-                title: "Utrecht - Central Netherlands Flooding Risk", 
-                category: "landslide", 
-                risk_level: "Medium", 
-                description: "Inland river flood vulnerability zone affected by high discharge variations from the Rhine river branches.", 
-                lat: 52.0907, 
-                lng: 5.1214 
-            }
-        ];
-
-        function getStoredData() {
-            let data = localStorage.getItem('georisk_points_eu');
-            if (!data) {
-                localStorage.setItem('georisk_points_eu', JSON.stringify(defaultData));
-                return defaultData;
-            }
-            return JSON.parse(data);
-        }
-
         function escapeHtml(value) {
             const div = document.createElement('div');
             div.textContent = value == null ? '' : String(value);
             return div.innerHTML;
         }
 
-        // Render markers on the map
+        const map = L.map('map').setView([50.85, 6.95], 7);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap-Mitwirkende (ODbL)'
+        }).addTo(map);
+
+        let tempMarker = null;
+        const markersLayer = L.layerGroup().addTo(map);
+        const STORAGE_KEY = 'georisk_points_de_v2';
+
+        const defaultData = [
+            {
+                title: "Kölner Bucht – Niederrheinisches Grabenbruchsystem",
+                category: "Seismotektonik / Störungszone",
+                risk_level: "Medium",
+                description: "Quartäre Terrassensedimente im Einflussbereich tektonischer Abschiebungen der Niederrheinischen Bucht (DIN EN 1998-1 Zone 1–2).",
+                lat: 50.9375,
+                lng: 6.9603
+            },
+            {
+                title: "Aachen / Rurgraben-Störungszone",
+                category: "Seismotektonik / Störungszone",
+                risk_level: "High",
+                description: "Aktives Störungssystem am Westrand der Niederrheinischen Bucht mit erhöhter seismischer Gefährdung (Erdbebenzone 3).",
+                lat: 50.7753,
+                lng: 6.0839
+            },
+            {
+                title: "Erftscholle / Rheinisches Revier (Bergheim)",
+                category: "Setzung / Bergbaufolge",
+                risk_level: "High",
+                description: "Differentielle Bodenbewegungen entlang des Erft-Sprungsystems im Kontext von Sümpfungsmaßnahmen und Grundwasserwiederanstieg.",
+                lat: 50.9554,
+                lng: 6.6372
+            },
+            {
+                title: "Mittleres Ahrtal / Nordeifel",
+                category: "Hochwasser / Starkregen",
+                risk_level: "High",
+                description: "Ausgeprägte Starkregen-, Sturzflut- und Hangrutschdisposition in tief eingeschnittenen devonischen Kerbtälern.",
+                lat: 50.5420,
+                lng: 7.0010
+            },
+            {
+                title: "Schwäbische Alb / Albstadt-Scherzone",
+                category: "Seismotektonik / Störungszone",
+                risk_level: "High",
+                description: "Eine der seismisch aktivsten Strukturzonen Deutschlands infolge sinistraler Blattverschiebungskinematik (Erdbebenzone 3).",
+                lat: 48.2180,
+                lng: 9.0250
+            },
+            {
+                title: "Oberrheingraben (Raum Karlsruhe / Freiburg)",
+                category: "Seismotektonik / Störungszone",
+                risk_level: "Medium",
+                description: "Känozoisches Riftsystem mit quartären Lockersedimentfüllungen und moderater bis erhöhter seismischer Aktivität.",
+                lat: 48.9950,
+                lng: 8.4030
+            },
+            {
+                title: "Norddeutsches Becken (Raum Hannover)",
+                category: "Seismotektonik / Störungszone",
+                risk_level: "Low",
+                description: "Tektonisch weitgehend ruhiger Kraton- und Beckenbereich mit sehr geringer natürlicher Erdbebengefährdung.",
+                lat: 52.3759,
+                lng: 9.7320
+            }
+        ];
+
+        function getStoredData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (!data) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+                return defaultData;
+            }
+            try {
+                return JSON.parse(data);
+            } catch {
+                return defaultData;
+            }
+        }
+
         function renderMap() {
             markersLayer.clearLayers();
-            let points = getStoredData();
+            const points = getStoredData();
 
             points.forEach(point => {
-                let color = '#28a745'; // Low - Green
-                if (point.risk_level === 'Medium') color = '#ffc107'; // Yellow
-                if (point.risk_level === 'High') color = '#dc3545'; // Red
+                let color = '#16a34a';
+                if (point.risk_level === 'Medium') color = '#f59e0b';
+                if (point.risk_level === 'High') color = '#dc3545';
 
-                let marker = L.circleMarker([point.lat, point.lng], {
+                const marker = L.circleMarker([point.lat, point.lng], {
                     radius: 9,
                     fillColor: color,
-                    color: "#000",
+                    color: "#0f172a",
                     weight: 1.5,
                     opacity: 1,
-                    fillOpacity: 0.85
+                    fillOpacity: 0.88
                 });
 
                 const title = escapeHtml(point.title);
-                const category = escapeHtml(point.category).toUpperCase();
+                const category = escapeHtml(point.category);
                 const riskLevel = escapeHtml(point.risk_level);
                 const description = escapeHtml(point.description || '—');
 
                 marker.bindPopup(`
-                    <div style="min-width: 200px;">
-                        <h6><i class="fa-solid fa-triangle-exclamation"></i> ${title}</h6>
+                    <div style="min-width: 215px;">
+                        <h6><i class="fa-solid fa-triangle-exclamation text-warning"></i> ${title}</h6>
                         <hr class="my-1">
-                        <p class="mb-1"><strong>Category:</strong> ${category}</p>
-                        <p class="mb-1"><strong>Risk Level:</strong> <span class="badge bg-secondary">${riskLevel}</span></p>
-                        <p class="mb-0 small"><strong>Analysis:</strong> ${description}</p>
+                        <p class="mb-1"><strong>Kategorie:</strong> ${category}</p>
+                        <p class="mb-1"><strong>Risikostufe:</strong> <span class="badge bg-secondary">${riskLevel}</span></p>
+                        <p class="mb-0 small"><strong>Fachnotiz:</strong> ${description}</p>
                     </div>
                 `);
 
@@ -208,19 +222,17 @@
 
         renderMap();
 
-        // Capture map click
         map.on('click', function(e) {
-            document.getElementById('lat').value = e.latlng.lat;
-            document.getElementById('lng').value = e.latlng.lng;
+            document.getElementById('lat').value = e.latlng.lat.toFixed(6);
+            document.getElementById('lng').value = e.latlng.lng.toFixed(6);
 
             if (tempMarker) {
                 map.removeLayer(tempMarker);
             }
             tempMarker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map)
-                .bindPopup("Selected Location").openPopup();
+                .bindPopup("Gewählter Standort (" + e.latlng.lat.toFixed(4) + "° N, " + e.latlng.lng.toFixed(4) + "° E)").openPopup();
         });
 
-        // Form submission listener
         document.getElementById('riskForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
@@ -228,26 +240,25 @@
             let lng = document.getElementById('lng').value;
 
             if (!lat || !lng) {
-                lat = 51.1657;
-                lng = 10.4515;
+                lat = 50.9375;
+                lng = 6.9603;
             }
 
-            let newPoint = {
-                title: this.title.value,
+            const newPoint = {
+                title: this.title.value.trim(),
                 category: this.category.value,
                 risk_level: this.risk_level.value,
-                description: this.description.value,
+                description: this.description.value.trim(),
                 lat: parseFloat(lat),
                 lng: parseFloat(lng)
             };
 
-            let points = getStoredData();
+            const points = getStoredData();
             points.push(newPoint);
-            localStorage.setItem('georisk_points_eu', JSON.stringify(points));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(points));
 
-            // Close modal and reset form
-            let modalEl = document.getElementById('addModal');
-            let modal = bootstrap.Modal.getInstance(modalEl);
+            const modalEl = document.getElementById('addModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
             modal.hide();
             this.reset();
 
@@ -256,15 +267,12 @@
             }
 
             renderMap();
-            alert("European risk point added successfully!");
         });
 
-        // Clear local storage function
         function clearData() {
-            if(confirm("Are you sure you want to reset all European data to defaults?")) {
-                localStorage.removeItem('georisk_points_eu');
+            if (confirm("Möchten Sie alle lokal ergänzten Einträge auf den geologischen Referenzdatensatz zurücksetzen?")) {
+                localStorage.removeItem(STORAGE_KEY);
                 renderMap();
-                alert("Data reset successfully.");
             }
         }
     </script>
