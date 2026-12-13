@@ -107,7 +107,7 @@
                 title: "Berlin - North German Basin", 
                 category: "earthquake", 
                 risk_level: "Low", 
-                description: "Stable stable platform area with minimal tectonic movement and very low seismic hazard index.", 
+                description: "Stable cratonic/basin platform area with minimal tectonic movement and very low seismic hazard index.", 
                 lat: 52.5200, 
                 lng: 13.4050 
             },
@@ -162,6 +162,12 @@
             return JSON.parse(data);
         }
 
+        function escapeHtml(value) {
+            const div = document.createElement('div');
+            div.textContent = value == null ? '' : String(value);
+            return div.innerHTML;
+        }
+
         // Render markers on the map
         function renderMap() {
             markersLayer.clearLayers();
@@ -181,13 +187,18 @@
                     fillOpacity: 0.85
                 });
 
+                const title = escapeHtml(point.title);
+                const category = escapeHtml(point.category).toUpperCase();
+                const riskLevel = escapeHtml(point.risk_level);
+                const description = escapeHtml(point.description || '—');
+
                 marker.bindPopup(`
                     <div style="min-width: 200px;">
-                        <h6><i class="fa-solid fa-triangle-exclamation"></i> ${point.title}</h6>
+                        <h6><i class="fa-solid fa-triangle-exclamation"></i> ${title}</h6>
                         <hr class="my-1">
-                        <p class="mb-1"><strong>Category:</strong> ${point.category.toUpperCase()}</p>
-                        <p class="mb-1"><strong>Risk Level:</strong> <span class="badge bg-secondary">${point.risk_level}</span></p>
-                        <p class="mb-0 small"><strong>Analysis:</strong> ${point.description}</p>
+                        <p class="mb-1"><strong>Category:</strong> ${category}</p>
+                        <p class="mb-1"><strong>Risk Level:</strong> <span class="badge bg-secondary">${riskLevel}</span></p>
+                        <p class="mb-0 small"><strong>Analysis:</strong> ${description}</p>
                     </div>
                 `);
 

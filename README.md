@@ -1,26 +1,29 @@
-# GeoRisk-Navigator (Full-Stack Web-GIS)
+# GeoRisk-Navigator (Full-Stack PostGIS Web-GIS)
 
-Eine interaktive Full-Stack-Web-GIS-Anwendung zur **Kartierung und Analyse von Erdbeben- und Erdrutschgefahren**, entwickelt mit **PostgreSQL/PostGIS**, **PHP (PDO)** und **Leaflet.js**.
+Eine interaktive Full-Stack-Web-GIS-Anwendung zur **Kartierung und Analyse geologischer Gefahrenzonen (Erdbeben, Hangrutschungen, Setzungen)**, entwickelt mit **PostgreSQL/PostGIS**, **PHP (PDO)** und **Leaflet.js**.
+
+**Serverlose Live-Demo (Browser / LocalStorage-Edition):** [GeoRisk-Navigator-JS auf GitHub Pages öffnen](https://halilsertkaya.github.io/GeoRisk-Navigator/GeoRisk-Navigator-JS/)
 
 ---
 
 ### Kernfunktionen
-* **Leaflet.js-Frontend:** Leistungsstarke, leichtgewichtige und responsive Kartendarstellung.
-* **PostgreSQL / PostGIS-Backend:** Räumliche Datenspeicherung, Geometrieverwaltung (`EPSG:4326`) und räumliche Abfragen.
-* **PHP-PDO-API:** Schlanke REST-orientierte Schnittstelle (`api_getData.php`, `api_addPoint.php`) für den sicheren Datenaustausch.
-* **Interaktive Datenerfassung:** Direktes Hinzufügen neuer Gefahrenpunkte per Klick auf die Karte.
-* **Risikoklassifizierung:** Dynamische farbcodierte Darstellung von Risikostufen (*Low*, *Medium*, *High*) inklusive detaillierter Popup-Informationen.
+* **Leaflet.js-Frontend:** Leistungsstarke, leichtgewichtige und responsive Kartendarstellung (zentriert auf die Niederrheinische Bucht / Region Köln) mit clientseitiger XSS-Sanitisierung.
+* **PostgreSQL / PostGIS-Backend:** Räumliche Datenspeicherung (`GEOMETRY(Point, 4326)`), räumlicher `GiST`-Index und GeoJSON-Serialisierung (`ST_AsGeoJSON`).
+* **Gehärtete PHP-PDO-API:** Schlanke REST-orientierte Schnittstelle (`api_getData.php`, `api_addPoint.php`) mit Prepared Statements (`ATTR_EMULATE_PREPARES = false`), Koordinaten- und Whitelist-Validierung sowie umgebungsvariablenbasierter Konfiguration (`db-connect.php`).
+* **Zwei Betriebsmodi:**
+  * **Full-Stack-Modus (`/`)**: Persistente Speicherung in PostgreSQL/PostGIS über PHP-PDO.
+  * **Browser-Demo (`/GeoRisk-Navigator-JS/`)**: Serverlose Demonstrationsvariante mit `LocalStorage` für sofortiges Testen über GitHub Pages.
 
 ---
 
-### Installation & Lokale Einrichtung
+### Installation & Lokale Einrichtung (Full-Stack-Modus)
 
 1. **PostGIS-Erweiterung** in der PostgreSQL-Datenbank aktivieren:
 ```sql
-CREATE EXTENSION postgis;
+CREATE EXTENSION IF NOT EXISTS postgis;
 ```
 
-2. **Datenbanktabelle** für die Gefahrenpunkte anlegen:
+2. **Datenbanktabelle & räumlichen Index** für die Gefahrenpunkte anlegen:
 ```sql
 CREATE TABLE risk_points (
     id SERIAL PRIMARY KEY,
@@ -28,9 +31,12 @@ CREATE TABLE risk_points (
     category VARCHAR(50) NOT NULL,
     risk_level VARCHAR(20) NOT NULL,
     description TEXT,
-    geom GEOMETRY(Point, 4326)
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    geom GEOMETRY(Point, 4326) NOT NULL
 );
+
+CREATE INDEX idx_risk_points_geom ON risk_points USING GIST (geom);
 ```
 
-3. **Datenbankzugangsdaten** in der Datei `db-connect.php` anpassen.
-4. Projekt auf einem lokalen Webserver (z. B. Apache/Nginx mit PHP) bereitstellen und `index.html` im Browser öffnen.
+3. **Datenbankzugangsdaten** über Umgebungsvariablen (`PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`) setzen oder lokal in `db-connect.php` konfigurieren.
+4. Projekt auf einem Webserver (z. B. Nginx / PHP-FPM oder Apache) bereitstellen und `index.html` im Browser öffnen.
