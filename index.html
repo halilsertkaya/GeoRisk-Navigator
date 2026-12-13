@@ -17,6 +17,21 @@
             padding: 5px 16px;
         }
         #map { width: 100%; height: calc(100vh - 86px); }
+        .planvermerk-badge {
+            position: absolute;
+            bottom: 22px;
+            left: 12px;
+            z-index: 999;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #94a3b8;
+            border-left: 4px solid #0b3c5d;
+            color: #0f172a;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.69rem;
+            line-height: 1.28;
+        }
     </style>
 </head>
 <body>
@@ -37,6 +52,10 @@
     </div>
 
     <div id="map"></div>
+    <div class="planvermerk-badge">
+        <strong style="color:#0b3c5d;">PLANVERMERK · UNABHÄNGIGE PORTFOLIOSTUDIE</strong><br>
+        Keine amtliche Auskunft · Kein Baugrundgutachten
+    </div>
 
     <div class="modal fade" id="addModal" tabindex="-1">
         <div class="modal-dialog">
